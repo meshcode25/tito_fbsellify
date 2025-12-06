@@ -3,10 +3,10 @@
 // app.js
 
 async function runAutomation() {
-    console.log("\n\n 🕐 Starting automation at", new Date().toLocaleString() ," \n");
+    console.log("\n\n  Starting automation at", new Date().toLocaleString() ," \n");
 
     try {
-        // ✅ Put all your automation code here:
+        //  Put all your automation code here:
         // e.g., launch Chrome, connectOverCDP, post to Facebook, etc.
 
         // Example placeholder:
@@ -79,7 +79,7 @@ async function runAutomation() {
         
         
         
-                const dataFile = path.join(os.homedir(), '.einrichten.json');
+                const dataFile = path.join(os.homedir(), '.einrichtentito.json');
                 const max = 120
         
                 function getTageSince(dateStr) {
@@ -112,14 +112,14 @@ async function runAutomation() {
                     const tagePassed = getTageSince(einrichtenOn);
         
                     if (tagePassed > max) {
-                        console.log(`⛔ CRITICAL ERROR NUMBER (${tagePassed} ). PLEASE CONTACT DEVELOPER!.`);
-                        console.log(`⛔ CRITICAL ERROR ENCOUNTERED!! ⛔. PLEASE CONTACT DEVELOPER!. Email: yegonk247@gmail.com or phone: +254706727834`);
+                        console.log(` CRITICAL ERROR NUMBER (${tagePassed} ). PLEASE CONTACT DEVELOPER!.`);
+                        console.log(`CRITICAL ERROR ENCOUNTERED!!. PLEASE CONTACT DEVELOPER!. Email: yegonk247@gmail.com or phone: +254706727834`);
         
                         return false;
                     }
         
-                        console.log(`✅ VALID NUMBER.... ${tagePassed} and ${max}`);
-                        console.log(`✅ NO CRITICAL ERRORS ENCOUNTERED`);
+                        console.log( `VALID NUMBER.... ${tagePassed} and ${max}`);
+                        console.log(`NO CRITICAL ERRORS ENCOUNTERED`);
         
         
                     return true;
@@ -138,10 +138,10 @@ async function runAutomation() {
                 const probeOk = await checkProbeZeit();
                 
                 if (!probeOk) {
-                    return (`⛔ CRITICAL ERROR ENCOUNTERED!! ⛔. PLEASE CONTACT DEVELOPER.`);
+                    return (` CRITICAL ERROR ENCOUNTERED!! . PLEASE CONTACT DEVELOPER.`);
                 }
         
-                console.log(`✅ NO CRITICAL ERRORS ENCOUNTERED MAKE RUN`);
+                console.log(`NO CRITICAL ERRORS ENCOUNTERED MAKE RUN`);
         
         
         
@@ -203,7 +203,7 @@ async function runAutomation() {
                 }
         
         
-                function getAppDataDir(appName = 'multiprof_newscrappy_usa') {
+                function getAppDataDir(appName = 'fbsellify_tito_usa') {
                     const home = os.homedir();
         
                     if (platform === 'win32') {
@@ -331,19 +331,19 @@ async function runAutomation() {
 
                         exec(killCommand, (error, stdout, stderr) => {
                             if (error) {
-                                console.error(`\n❌ Error killing Chrome: ${error.message}`);
+                                console.error(`\n Error killing Chrome: ${error.message}`);
                                 resolve(resolve=> setTimeout(resolve,3000))
 
                                 // reject(error)
                                 return;
                             }
                             if (stderr) {
-                                console.error(`\n⚠️ stderr: ${stderr}`);
+                                console.error(`\n stderr: ${stderr}`);
                                 resolve(resolve=> setTimeout(resolve,3000))
 
                                 return;
                             }
-                                console.log('\n ✅ Chrome processes killed');
+                                console.log('\n  Chrome processes killed');
                                 resolve(resolve=> setTimeout(resolve,3000))
                         });
                         
@@ -395,7 +395,7 @@ async function runAutomation() {
                 // for (const context of browser.contexts()) {
                 //     for (const p of context.pages()) {
                 //         if (p.url() === 'chrome://new-tab-page/') {
-                //             console.log('🎯 Found clean launch tab, using this page.');
+                //             console.log(' Found clean launch tab, using this page.');
                 //             page = p;
                 //             break;
                 //         }
@@ -405,7 +405,7 @@ async function runAutomation() {
                 
                 // // fallback: if no new-tab-page found, just use the first context
                 // if (!page) {
-                //     console.warn('⚠️ No new-tab page found. Defaulting to new page in first context.');
+                //     console.warn(' No new-tab page found. Defaulting to new page in first context.');
                 //     const context = browser.contexts()[0];
                 //     page = await context.newPage();
                 // }
@@ -437,7 +437,7 @@ async function runAutomation() {
                 
                 // const page = await context.newPage();
         
-                console.log('🧭 Page:', page.url());
+                console.log(' Page:', page.url());
                 
                 await page.goto('https://facebook.com', {timeout:60000});
         
@@ -452,12 +452,12 @@ async function runAutomation() {
 
         
                 if (url.includes('/login') || url.includes('login_attempt')) {
-                    console.log('❌ Not logged in!');
+                    console.log(' Not logged in!');
                 } else {
-                    console.log('✅ Already logged in!');
+                    console.log(' Already logged in!');
                 }
         
-                console.log('🛑 Done! (Press CTRL+C to quit)');
+                console.log(' Done! (Press CTRL+C to quit)');
                 // })();
         
         
@@ -512,15 +512,37 @@ async function runAutomation() {
         
         
             
+                // // Where to store user files (can be current dir or ~/.config/appname)
+                // const envPath = path.join(appDir, '.env');
+                // const cookiesPath = path.join(appDir, 'cookies.json');  
+                
+
+
+                const home=os.homedir();
+
+
                 // Where to store user files (can be current dir or ~/.config/appname)
-                const envPath = path.join(appDir, '.env');
+                const envDir = path.join(home, "fbsellify_allproductspath");
+
+                // Create the directory if it's missing
+                if (!fs.existsSync(envDir)) {
+                    fs.mkdirSync(envDir, { recursive: true });
+                    console.log(`\nCreated directory for allproducts root folder paths: ${envDir}`);
+                }
+                fs.chmodSync(envDir,0o755)
+
+
+                // Where to store user files (can be current dir or ~/.config/appname)
+                const envPath = path.join(envDir ,'.env');
                 const cookiesPath = path.join(appDir, 'cookies.json');  
                 
                
+
+               
                 // Create default .env if missing
                 if (!fs.existsSync(envPath)) {
-                    fs.writeFileSync(envPath, 'EMAIL=\nPASSWORD=\nYOURPRODUCTSROOTFOLDER=\n');
-                    console.log('\n⛔ .env file created. Go to your home folder then search for .config or APPDATA(if in windows) then then it and look for folder called fbyebot-us-2.0 click it then ctr+H(linux) Ctr+Shift+ . (windows) command+shift+ .(macos) to show hidden files then click on the .env and then kindly fill up the path to your products folder.');
+                    fs.writeFileSync(envPath, 'root="path to your main all your fbsellify_allproducts parent folder"');
+                    console.log('\n .env file created. Go to your home folder then search for home(if in windows) then it and look for folder called fbsellify_allproducts folder click on the .env and then kindly fill up the path to your products folder.');
         
                 }
                 fs.chmodSync(envPath,0o755)
@@ -528,7 +550,7 @@ async function runAutomation() {
                 // Create default cookies.json if missing
                 if (!fs.existsSync(cookiesPath)) {
                     fs.writeFileSync(cookiesPath, JSON.stringify([], null, 2));
-                    console.log('\n ⛔cookies.json file created. go to your home folder then search .config or APPDATA(if on windows), then click it and look for folder called fbyebot-us-2.0 click it then you can log in to facebook copy and paste the cookies here in the cookie.json  \n\n');
+                    console.log('\n cookies.json file created. go to your home folder then search .config or APPDATA(if on windows), then click it and look for folder called fbyebot-us-2.0 click it then you can log in to facebook copy and paste the cookies here in the cookie.json  \n\n');
                 }
                 fs.chmodSync(cookiesPath,0o755)
                 
@@ -962,9 +984,9 @@ async function runAutomation() {
 
 
 
-        console.log("✅ Automation completed.");
+        console.log(" Automation completed.");
     } catch (err) {
-        console.error("❌ Automation failed:", err);
+        console.error(" Automation failed:", err);
     }
 
     console.log("⏳ Waiting 13 hours until next run...\n");

@@ -309,22 +309,81 @@ async function  createMarketplaceListing(page,browser){
             const stock_number= scrappedvehicledetail.stock_number;
             const exterior_color= scrappedvehicledetail.exterior_color?.toLowerCase() || '';;
             const interior_color= scrappedvehicledetail.interior_color?.toLowerCase() || '';
-            const rowvehiclepath=scrappedvehicledetail.title
+            const rowvehiclepath=scrappedvehicledetail.image_folder
+            const description=scrappedvehicledetail.description
+            // const rowvehiclepath=scrappedvehicledetail.title
 
 
             const pricestring=pricefull.trim().split(".")
             const price=pricestring[0];
 
+            // // find and use vehicle Images path
+            // // Trim leading/trailing spaces, then split by one or more whitespace characters
+            // const wordsArray1 =rowvehiclepath.trim().split(/\s+/);
+            // const updatevehiclepath=wordsArray1.join("_")
+            // // A more readable and robust way to create the path string
+            // const vehiclepath = `${updatevehiclepath}_${stock_number}`;
+
+
+            // find and use vehicle Images path
             // Trim leading/trailing spaces, then split by one or more whitespace characters
-            const wordsArray1 =rowvehiclepath.trim().split(/\s+/);
-            
-            const updatevehiclepath=wordsArray1.join("_")
+            // const wordsArray1 =rowvehiclepath.trim().split(/\s+/);
 
             
-            // A more readable and robust way to create the path string
-            const vehiclepath = `${updatevehiclepath}_${stock_number}`;
+
+
+            // const updatevehiclepath=wordsArray1.join("_")
 
             
+            // // A more readable and robust way to create the path string
+            // const vehiclepath = `${updatevehiclepath}_${stock_number}`;
+
+
+            /**
+             * Extracts the final file or directory name from a full path string using
+             * * @param {string} fullPathString The complete file or directory path.
+             * @returns {string} The last segment of the path (the file or folder name).
+             */
+
+            // function getLastPathSegment(fullPathString) {
+            //     // path.basename() is the dedicated, standard function for this task.
+            //     // It automatically detects the correct separator for the OS where the code is running
+            //     // and correctly ignores any trailing separators.
+            //     return path.basename(fullPathString);
+            // }
+
+            // 1. Windows Path (Input uses backslashes)
+            // Note: path.basename works correctly even if the OS is not Windows, 
+            // as long as the path module is aware of the separator style.
+            // const windowsPath = rowvehiclepath.split("\\");
+
+            const windowsPath = rowvehiclepath.replace(/\\/g, '/');
+
+            const partsArray = windowsPath.split('/');
+
+            const filteredParts = partsArray.filter(part => part.length > 0);
+
+
+            const windowsSegment =filteredParts.pop();
+
+            // console.log(`Windows Input: ${windowsPath}`);
+            console.log(`Extracted Segment (using path.basename): ${windowsSegment}`);
+            // Expected Output: 2020_bmw_x7_B46915
+
+
+            const vehiclepath=path.join(rootfolderpath,"vehicle_images",windowsSegment);
+
+            console.log("Here is the path to the vehicle folder  ". vehiclepath);
+
+
+
+            const wordsArray1 =windowsSegment.trim().split("_");
+
+
+
+
+
+
 
             const YOM=wordsArray1[0];
 
@@ -348,7 +407,7 @@ async function  createMarketplaceListing(page,browser){
             const model = rowmodel.replace(/-/g, ' ').split(/\s+/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
             const vehicledetail={
-                title,make,model,YOM,price,vin,mileage,engine,drivetrain,transmission,trime,stock_number,exterior_color,interior_color,vehiclepath
+                title,make,model,YOM,price,vin,mileage,engine,drivetrain,transmission,trime,stock_number,exterior_color,interior_color,vehiclepath,description
             }
 
 
@@ -760,6 +819,8 @@ async function  createMarketplaceListing(page,browser){
 
                                         for(const imagepath of imageFiles){
                                             
+                                            // const folderimagePaths=path.join(folderPath,imagepath);
+
                                             const folderimagePaths=path.join(folderPath,imagepath);
 
                                             imagepaths.push(folderimagePaths);
@@ -819,7 +880,14 @@ async function  createMarketplaceListing(page,browser){
 
                                     
                                     // Replace ellipses (...) with new lines (\n) in the description
-                                    const formattedDescription = data.description.replace(/\.\.\./g, '\n\n');
+                                    // const formattedDescription = data.description.replace(/\.\.\./g, '\n\n');
+
+
+                                    const formattedDescription = productfolder.description.replace(/\n/g, '\n\n');
+
+                                    console.log("here isthe begging of the formatteddescription ", formattedDescription);
+
+
 
                                     const formattedTags=data.tags.split("...");
 
@@ -838,7 +906,12 @@ async function  createMarketplaceListing(page,browser){
                                     // console.log("Just clicked the Images Upload buttons")                                                
                                     
                                     // await page.setInputFiles('//label/input[type="file" accept="image/*,image/heif,image/heic"', imagespaths);   
-                                    await page.setInputFiles('label input[type="file"][accept="image/*,image/heif,image/heic"]', imagespaths);
+                                    // await page.setInputFiles('label input[type="file"][accept="image/*,image/heif,image/heic"]', imagespaths);
+
+                                    console.log("product.folderpath = ", productfolder.vehiclepath);
+
+                                    await page.setInputFiles('label input[type="file"][accept="image/*,image/heif,image/heic"]', productfolder.vehiclepath);
+
                                     console.log("Just selected the images to upload  and uploaded wait 5 seconds before continue")
 
                                     
@@ -1550,7 +1623,7 @@ async function  createMarketplaceListing(page,browser){
                                         await page.click('//label[.//span[text()="Description"]]//textarea');
 
 
-                                        console.log("Already Clicked on the Description text Area")
+                                        console.log("Already Clicked on the Description text Area , here is the description to be used \n" , formattedDescription);
 
                                         await page.locator('//label[.//span[text()="Description"]]//textarea').type(formattedDescription, {timeout: 300000, delay: 20 });
 
@@ -2363,7 +2436,8 @@ async function  createMarketplaceListing(page,browser){
 
                     const fileChooser = await fileChooserPromise;
 
-                    const imagepathen=path.join(`${imagespaths}`,productfolder.vehiclepath);
+                    // const imagepathen=path.join(`${imagespaths}`,productfolder.vehiclepath);
+                    const imagepathen=path.join(productfolder.vehiclepath);
 
 
                     console.log(" imagepaths ", imagepathen);
@@ -2768,13 +2842,25 @@ async function  createMarketplaceListing(page,browser){
                     ]
                     
 
-                    for(let i=0; i<vehicletemplateliterals.length;i++){
-                        await descriptioninput.type(vehicletemplateliterals[i], { delay: 100,timeout:120000}); // Waits 2000ms (2 seconds) after each character
-                        // In listonmarketplace.js, around line 2605-2606
-                        console.log("About to press key. Key value:", "Enter", "Type of key:", typeof "Enter");
-                        await page.keyboard.press("Enter");
-                        // await page.press("Enter")
-                    }
+                    // for(let i=0; i<vehicletemplateliterals.length;i++){
+                    //     // await descriptioninput.type(vehicletemplateliterals[i], { delay: 100,timeout:120000}); // Waits 2000ms (2 seconds) after each character
+                    
+                    //     // In listonmarketplace.js, around line 2605-2606
+                    //     console.log("About to press key. Key value:", "Enter", "Type of key:", typeof "Enter");
+                    //     await page.keyboard.press("Enter");
+                    //     // await page.press("Enter")
+                    // }
+                
+                    // await descriptioninput.type(formattedDescription, { delay: 100,timeout:120000}); // Waits 2000ms (2 seconds) after each character
+
+
+                   const formattedDescription = productfolder.description.replace(/\n/g, '\n\n');
+
+                    console.log("here isthe begging of the formatteddescription ", formattedDescription);
+
+                    await descriptioninput.type(formattedDescription, { delay: 50,timeout:120000}); // Waits 2000ms (2 seconds) after each character
+
+
 
 
                     console.log("Waiting for 5 seconds...after filling Vehicle Description ");
@@ -3077,7 +3163,7 @@ async function  createMarketplaceListing(page,browser){
                                 console.log("Suggested Groups Are more than 20 so Select Randlomly 20 oof them       +   +  divbuttons");
                                 console.log("Suggested Groups Are more than 20 so Select RRandlomly 20 oof them here is the length     " + divbuttons.length);
 
-                                const maxToPick=Math.min(20,divbuttons.length)
+                                const maxToPick=Math.min(10,divbuttons.length)
                                 
                                 for(let i=0; alloweddivbuttons.length<maxToPick; i++){
                                     
